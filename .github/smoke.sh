@@ -6,6 +6,16 @@ mkdir -p shots
 
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 
+# Reading the save file needs root, which the emulator image allows. Switching drops the connection,
+# so adb may report an error here even though it worked; the check is whether the shell is root.
+adb root || true
+for _ in $(seq 20); do
+  adb wait-for-device
+  [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && break
+  sleep 1
+done
+[ "$(adb shell id -u | tr -d '\r')" = 0 ] || { echo "The emulator did not switch to root"; exit 1; }
+
 adb install "$1"
 adb logcat -c
 # Android explains full screen mode once per device, in a dialog that would take the taps.
@@ -41,8 +51,7 @@ shot wish-star
 sleep 3
 shot wish-result
 
-# Check what the taps did, from the save file. The emulator image allows root.
-adb root > /dev/null; adb wait-for-device
+# Check what the taps did, from the save file.
 save=$(adb shell cat "/data/data/$pkg/shared_prefs/game.xml")
 echo "$save"
 grep -qE 'match.moves=[0-9]+,[0-9]+' <<< "$save" || { echo "No move and reply were saved"; exit 1; }
