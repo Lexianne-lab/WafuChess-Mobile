@@ -1,5 +1,6 @@
 package com.lexianne.wafuchess
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Build
 import android.os.Bundle
@@ -29,6 +30,8 @@ class MainActivity : Activity() {
         if (!game.ui.back()) moveTaskToBack(true)
     }
 
+    // Android 13 and newer use the callback registered above; older versions only have this.
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Used before Android 13")
     override fun onBackPressed() = goBack()
 
