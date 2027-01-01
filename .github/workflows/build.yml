@@ -64,6 +64,12 @@ jobs:
         with:
           name: screenshots
           path: shots/
+      - name: Contact sheet, as a base64 JPEG for reading through the API
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          montage shots/*.png -tile 2x -geometry 800x+4+4 -quality 70 sheet.jpg
+          echo "SHEET-BEGIN"; base64 -w 1000 sheet.jpg; echo "SHEET-END"
 
   release:
     if: github.event_name == 'push'

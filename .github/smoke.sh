@@ -39,6 +39,14 @@ shot wish-star
 sleep 3
 shot wish-result
 
+# Check what the taps did, from the save file. The emulator image allows root.
+adb root > /dev/null; adb wait-for-device
+save=$(adb shell cat "/data/data/$pkg/shared_prefs/game.xml")
+echo "$save"
+grep -qE 'match.moves=[0-9]+,[0-9]+' <<< "$save" || { echo "No move and reply were saved"; exit 1; }
+wishes=$(grep -oE 'log=[^&]*' <<< "$save" | grep -oE '[0-9]+:[a-z]+' | wc -l)
+[ "$wishes" -eq 10 ] || { echo "Expected 10 wishes, saved $wishes"; exit 1; }
+
 # The save must survive the app being closed.
 adb shell am force-stop "$pkg"
 adb shell am start -W -n "$pkg/.MainActivity"
