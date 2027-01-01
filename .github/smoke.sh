@@ -8,6 +8,8 @@ shot() { adb exec-out screencap -p > "shots/$1.png"; }
 
 adb install "$1"
 adb logcat -c
+# Android explains full screen mode once per device, in a dialog that would take the taps.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell am start -W -n "$pkg/.MainActivity"
 sleep 4
 shot home
